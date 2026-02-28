@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>رادع - تجربة توعوية</title>
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    overflow:hidden;
+    color:white;
+    text-align:center;
+    background:black;
+}
+h1{
+    font-size:42px;
+    margin-bottom:20px;
+}
+p{
+    font-size:18px;
+    line-height:1.6;
+}
+#overlay{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+    transition: color 1s ease;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="overlay">
+    <div id="text">
+        <h1>🚨 تم خداعك بهذه السهولة</h1>
+        <p>هذه كانت محاكاة توعوية لرسالة احتيالية.<br>لو كانت حقيقية، ربما تم سرقة بياناتك الآن.</p>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let width = canvas.width = window.innerWidth;
+let height = canvas.height = window.innerHeight;
+
+const nodeCount = 60; // زيادة عدد النقاط للخلايا العصبية
+const nodes = [];
+
+for(let i=0;i<nodeCount;i++){
+    nodes.push({
+        x: Math.random()*width,
+        y: Math.random()*height,
+        vx: (Math.random()-0.5)*1.5,
+        vy: (Math.random()-0.5)*1.5,
+        size: Math.random()*2+2,
+        connections: Math.floor(Math.random()*3)+1 // عدد الاتصالات لكل نقطة
+    });
+}
+
+let greenMode = false;
+let pulseAngle = 0;
+
+function drawNetwork(){
+    // خلفية ديناميكية
+    const bgGradient = ctx.createLinearGradient(0,0,width,height);
+    if(greenMode){
+        bgGradient.addColorStop(0,'#003d1f');
+        bgGradient.addColorStop(0.5,'#0b6623');
+        bgGradient.addColorStop(1,'#00b33c');
+    } else {
+        bgGradient.addColorStop(0,'#4b0000');
+        bgGradient.addColorStop(0.5,'#7b0020');
+        bgGradient.addColorStop(1,'#a30040');
+    }
+    ctx.fillStyle = bgGradient;
+    ctx.fillRect(0,0,width,height);
+
+    // رسم الروابط بين الخلايا العصبية
+    nodes.forEach((node,i)=>{
+        for(let c=0;c<node.connections;c++){
+            const target = nodes[Math.floor(Math.random()*nodeCount)];
+            let dx = node.x - target.x;
+            let dy = node.y - target.y;
+            let dist = Math.sqrt(dx*dx + dy*dy);
+            if(dist < 200){
+                ctx.strokeStyle = greenMode ? 
+                    `rgba(0,255,100,${1-dist/200})` :
+                    `rgba(255,255,255,${1-dist/200})`;
+                ctx.beginPath();
+                ctx.moveTo(node.x,node.y);
+                ctx.lineTo(target.x,target.y);
+                ctx.stroke();
+            }
+        }
+    });
+
+    // رسم النقاط (الخلايا العصبية) مع نبض
+    nodes.forEach(node=>{
+        let size = node.size;
+        if(greenMode){
+            size += Math.sin(pulseAngle + node.x*0.05)*2;
+        }
+        ctx.fillStyle = greenMode ? 'rgba(0,255,100,0.9)' : 'white';
+        ctx.beginPath();
+        ctx.arc(node.x,node.y,size,0,Math.PI*2);
+        ctx.fill();
+
+        // حركة النقاط
+        node.x += node.vx;
+        node.y += node.vy;
+        if(node.x<0 || node.x>width) node.vx*=-1;
+        if(node.y<0 || node.y>height) node.vy*=-1;
+    });
+
+    if(greenMode) pulseAngle += 0.1;
+}
+
+function animate(){
+    drawNetwork();
+    requestAnimationFrame(animate);
+}
+animate();
+
+// التحول للأخضر بعد 3 ثواني
+setTimeout(()=>{
+    greenMode = true;
+    document.getElementById('text').innerHTML = `
+        <h1>🛡 تم حمايتك بواسطة رادع</h1>
+        <p>لأن الوعي هو خط الدفاع الأول.<br>رادع يحلل الرسائل والروابط ويكشف الاحتيال قبل أن تقع فيه.</p>
+    `;
+},3000);
+
+window.addEventListener('resize',()=>{
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
